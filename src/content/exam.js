@@ -4,11 +4,11 @@ import { genSection } from './questions.js'
 export const WEIGHTS = { verbal: 0.3, analytical: 0.35, numerical: 0.3, general: 0.05 }
 export const PASS_MARK = 0.8
 
-export function buildExam(total) {
+export function buildExam(total, levels = {}) {
   const secs = Object.keys(WEIGHTS)
   const counts = secs.map((k) => Math.max(1, Math.round(WEIGHTS[k] * total)))
   counts[1] += total - counts.reduce((a, b) => a + b, 0) // put any rounding gap in Analytical
-  return secs.flatMap((k, i) => Array.from({ length: counts[i] }, () => genSection(k)))
+  return secs.flatMap((k, i) => Array.from({ length: counts[i] }, () => genSection(k, levels)))
 }
 export function scoreExam(items, answers) {
   const by = {}

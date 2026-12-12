@@ -1,6 +1,6 @@
 // Work-rate lesson: two workers, one job cut into equal parts.
 // Ported from the prototype lesson. Each step draws an SVG string for time t in [0,1].
-import { lcm, frac, pick, makeQ } from './util.js'
+import { lcm, frac, pick, shuffle, makeQ } from './util.js'
 
 export const CTX = {
   paint: { A: 'Painter A', B: 'Painter B', obj: 'wall', verb: 'paints', vb: 'paint', u: 'day', us: 'days' },
@@ -94,29 +94,62 @@ export const STEPS = [
 ]
 export const durOf = (s, p) => s.dur || 1.6 + p.T * 0.9
 
-const PAIRS = []
-for (let a = 2; a <= 12; a++) for (let b = a + 1; b <= 12; b++) if (lcm(a, b) <= 24) PAIRS.push([a, b])
+const PAIRS = [], PAIRS2 = [], TRIPLES = []
+for (let a = 2; a <= 15; a++) for (let b = a + 1; b <= 15; b++) {
+  const L = lcm(a, b)
+  if (L <= 24 && b <= 12) PAIRS.push([a, b])
+  else if (L <= 60) PAIRS2.push([a, b])
+  for (let c = b + 1; c <= 15; c++) if (lcm(L, c) <= 60) TRIPLES.push([a, b, c])
+}
 const TPL = [
   (p) => `${p.c.A} ${p.c.verb} a ${p.c.obj} alone in ${p.a} ${p.c.us}. ${p.c.B} does it alone in ${p.b} ${p.c.us}. Working together, how many ${p.c.us} will it take?`,
   (p) => `It takes ${p.c.A} ${p.a} ${p.c.us} to ${p.c.vb} a ${p.c.obj}, and ${p.c.B} ${p.b} ${p.c.us}. If both start at the same time, when is the job done?`,
   (p) => `Working alone, ${p.c.B} needs ${p.b} ${p.c.us} to ${p.c.vb} a ${p.c.obj}, while ${p.c.A} needs ${p.a}. How long if they work together?`,
 ]
+const unit = (c) => (v) => `${v} ${v === '1' ? c.u : c.us}`
 
-export function workRateQ() {
-  const [x, y] = pick(PAIRS), sw = Math.random() < 0.5
+// Level 1: obvious traps. Level 2: bigger numbers, traps that land close to the answer.
+// Level 3: three workers, where the two-worker answer is the main trap.
+export function workRateQ(level = 1) {
+  if (level >= 3) return threeQ()
+  const [x, y] = pick(level === 2 ? PAIRS2 : PAIRS), sw = Math.random() < 0.5
   const p = mk(sw ? y : x, sw ? x : y, pick(Object.keys(CTX)))
-  const lo = Math.min(p.a, p.b)
-  const u = p.c.us, U = (v) => `${v} ${v === '1' ? p.c.u : u}`
+  const lo = Math.min(p.a, p.b), u = p.c.us, U = unit(p.c)
+  const near = [
+    { label: U(`${lo}`), why: `That is the faster worker alone. With help, the job ends sooner than ${lo} ${u}.` },
+    { label: U(frac(p.a + p.b, p.a * p.b)), why: `${frac(p.a + p.b, p.a * p.b)} is how much of the job gets done in one ${p.c.u}, not how long the whole job takes. Flip it.` },
+    { label: U(`${Math.round(p.T)}`), why: `Rounding too early. The exact answer is ${p.Ts}.` },
+    { label: U(frac(p.N, p.r + 1)), why: `One part too many per ${p.c.u}. Recount: ${p.ra} + ${p.rb} = ${p.r}.` },
+  ]
+  const easy = [
+    { label: U(`${p.a + p.b}`), why: `Adding the times means one works, then the other. They work at the same time, so it must be faster than either one alone.` },
+    { label: U(frac(p.a + p.b, 2)), why: `An average lands between the two times. Two workers together finish sooner than even the faster one (${lo} ${u}).` },
+    { label: U(frac(lo, 2)), why: `Halving ${lo} only works if both were as fast as the faster worker. One of them is slower.` },
+    { label: U(`${Math.abs(p.a - p.b)}`), why: `Subtracting the times doesn't match anything happening in the job. Think in parts per ${p.c.u}.` },
+  ]
   return makeQ({
-    section: 'numerical', topic: 'workrate', text: pick(TPL)(p),
+    section: 'numerical', topic: 'workrate', level, text: pick(TPL)(p),
     right: U(p.Ts),
-    wrong: [
-      { label: U(`${p.a + p.b}`), why: `Adding the times means one works, then the other. They work at the same time, so it must be faster than either one alone.` },
-      { label: U(frac(p.a + p.b, 2)), why: `An average lands between the two times. Two workers together finish sooner than even the faster one (${lo} ${u}).` },
-      { label: U(frac(lo, 2)), why: `Halving ${lo} only works if both were as fast as the faster worker. One of them is slower.` },
-      { label: U(`${Math.abs(p.a - p.b)}`), why: `Subtracting the times doesn't match anything happening in the job. Think in parts per ${p.c.u}.` },
-    ],
+    wrong: level === 2 ? [...shuffle(near), easy[2]] : easy,
     explain: `${p.N} parts ÷ (${p.ra} + ${p.rb}) per ${p.c.u} = ${p.Ts} ${u}.`,
     replay: { a: p.a, b: p.b, k: p.k },
+  })
+}
+
+function threeQ() {
+  const [a, b, c] = shuffle(pick(TRIPLES)), k = pick(Object.keys(CTX)), C = CTX[k], U = unit(C)
+  const N = lcm(lcm(a, b), c), r = N / a + N / b + N / c, two = mk(a, b, k)
+  const lo = Math.min(a, b, c)
+  return makeQ({
+    section: 'numerical', topic: 'workrate', level: 3,
+    text: `${C.A} can ${C.vb} a ${C.obj} in ${a} ${C.us}, ${C.B} in ${b} ${C.us}, and a third worker in ${c} ${C.us}. If all three work together, how long will it take?`,
+    right: U(frac(N, r)),
+    wrong: shuffle([
+      { label: U(two.Ts), why: `That is A and B only. The third worker helps too, so it's even faster.` },
+      { label: U(frac(lo, 3)), why: `Dividing the fastest time by 3 only works if all three were that fast.` },
+      { label: U(frac(N, r - 1)), why: `One part short per ${C.u}. Recount: ${N / a} + ${N / b} + ${N / c} = ${r}.` },
+      { label: U(frac(a + b + c, 9)), why: `Averaging the times, then dividing by 3, isn't how rates combine. Add parts per ${C.u}.` },
+    ]),
+    explain: `Cut the job into ${N} parts. Per ${C.u}: ${N / a} + ${N / b} + ${N / c} = ${r} parts. ${N} ÷ ${r} = ${frac(N, r)} ${C.us}.`,
   })
 }

@@ -38,7 +38,7 @@ export default function Learn({ q }) {
           return (
             <div key={k} className="card" style={{ '--c': v.color }}>
               <b>{t.name}</b>
-              <small style={{ display: 'block', color: 'var(--soft)' }}>{tr ? `${tr.right} right of ${tr.tried} tried` : 'Not tried yet'}</small>
+              <small style={{ display: 'block', color: 'var(--soft)' }}>{tr ? `${tr.right} right of ${tr.tried} tried · Level ${s.levels?.[k] || 1} of 3` : 'Not tried yet · starts at Level 1'}</small>
               <div className="row" style={{ marginTop: 10 }}>
                 {t.lesson && <a className="btn grow" href="#/lesson"><Icon n="play" />Animated lesson</a>}
                 <a className="btn main grow" href={`#/practice?topic=${k}&n=6`}>Practice 6</a>

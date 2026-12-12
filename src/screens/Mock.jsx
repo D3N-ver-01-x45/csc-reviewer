@@ -9,7 +9,7 @@ const PASSES = [['Pass 1', 'Easy ones'], ['Pass 2', 'Flagged'], ['Pass 3', 'Blan
 export default function Mock({ q }) {
   const s = useStore()
   const [exam, setExam] = useState(null)
-  if (!exam) return <Start mocks={s.mocks} onStart={(n) => setExam({ items: buildExam(n), answers: {}, flagged: [], pass: 0, queue: [...Array(n).keys()], pos: 0 })} />
+  if (!exam) return <Start mocks={s.mocks} onStart={(n) => setExam({ items: buildExam(n, s.levels), answers: {}, flagged: [], pass: 0, queue: [...Array(n).keys()], pos: 0 })} />
   if (exam.pass > 2) return <Result exam={exam} bite={q.bite} onAgain={() => setExam(null)} />
   return <Run exam={exam} setExam={setExam} />
 }

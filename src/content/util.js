@@ -20,10 +20,11 @@ export const frac = (n, d) => {
 }
 // Build a question: the right answer plus wrong ones that each carry a "why".
 // Drops wrong choices whose label repeats one already used, then keeps 4.
-export function makeQ({ section, topic, text, right, wrong, explain, replay }) {
+// Wrong choices are listed most-tempting first; the first 3 distinct ones are used.
+export function makeQ({ section, topic, level = 1, text, right, wrong, explain, replay }) {
   const seen = new Set([right])
   const ws = []
   for (const w of wrong) if (!seen.has(w.label)) { seen.add(w.label); ws.push(w) }
   const choices = shuffle([{ label: right, ok: true }, ...ws.slice(0, 3)])
-  return { id: Math.random().toString(36).slice(2), section, topic, text, choices, explain, replay }
+  return { id: Math.random().toString(36).slice(2), section, topic, level, text, choices, explain, replay }
 }

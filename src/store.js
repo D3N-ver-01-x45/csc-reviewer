@@ -1,8 +1,9 @@
 // All progress lives in localStorage under one key.
 import { useEffect, useState } from 'react'
+import { adapt } from './content/adapt.js'
 
 const KEY = 'cscrev.v1'
-const blank = () => ({ theme: null, planStart: null, done: {}, days: [], tries: {}, mistakes: [], mocks: [] })
+const blank = () => ({ theme: null, planStart: null, done: {}, days: [], tries: {}, mistakes: [], mocks: [], levels: {}, hist: {} })
 let state = blank()
 try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY)) } } catch { /* first visit or blocked storage */ }
 const subs = new Set()
@@ -21,8 +22,11 @@ export function useStore() {
 
 export const today = () => new Date().toLocaleDateString('en-CA') // YYYY-MM-DD in local time
 
-// Count right/tried per topic, and keep wrong answers in the mistake list (newest first).
-export function recordAnswer(q, choice) {
+// Count right/tried per topic, keep wrong answers in the mistake list (newest first),
+// and move the topic's level up or down. ms = time taken; leave it out when unknown.
+// Returns +1 (level up), -1 (level down) or 0.
+export function recordAnswer(q, choice, ms) {
+  const a = adapt(state.levels[q.topic] || 1, state.hist[q.topic] || [], !!choice.ok, ms)
   update((s) => {
     const t = s.tries[q.topic] || { right: 0, tried: 0 }
     const tries = { ...s.tries, [q.topic]: { right: t.right + (choice.ok ? 1 : 0), tried: t.tried + 1 } }
@@ -34,8 +38,10 @@ export function recordAnswer(q, choice) {
     } else {
       mistakes = mistakes.filter((m) => m.q.text !== q.text) // answered right on retry: clear it
     }
-    return { tries, mistakes, days: s.days.includes(today()) ? s.days : [...s.days, today()] }
+    return { tries, mistakes, days: s.days.includes(today()) ? s.days : [...s.days, today()],
+      levels: { ...s.levels, [q.topic]: a.level }, hist: { ...s.hist, [q.topic]: a.hist } }
   })
+  return a.change
 }
 
 export function streak(days) {

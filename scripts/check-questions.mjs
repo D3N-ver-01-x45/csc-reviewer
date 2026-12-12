@@ -33,3 +33,31 @@ const all = Object.fromEntries(items.map((q, i) => [i, q.choices.findIndex((c) =
 assert.equal(scoreExam(items, all).score, 1)
 assert.equal(scoreExam(items, {}).score, 0)
 console.log('Mock exam scoring OK')
+
+// harder levels: still exactly one right answer, and no two choices with the same value
+const val = (l) => {
+  const m = l.replace(/[₱,]/g, '').replace(/\s+[a-zA-Z].*$/, '').match(/^(\d+)(?: (\d+)\/(\d+))?$|^(\d+)\/(\d+)$|^(\d+(?:\.\d+)?)/)
+  if (!m) return l
+  if (m[4]) return +m[4] / +m[5]
+  if (m[2]) return +m[1] + +m[2] / +m[3]
+  return +(m[1] ?? m[6])
+}
+for (const [name, t] of Object.entries(TOPICS)) for (const lv of [1, 2, 3]) for (let i = 0; i < 1500; i++) {
+  const q = t.gen(lv)
+  const vals = q.choices.map((c) => String(typeof val(c.label) === 'number' ? val(c.label).toFixed(6) : c.label))
+  assert.equal(q.choices.length, 4, `${name} L${lv}: ${q.choices.map((c) => c.label)} ${q.text}`)
+  assert.equal(new Set(vals).size, 4, `${name} L${lv}: same value twice ${q.choices.map((c) => c.label)} ${q.text}`)
+  assert.equal(q.choices.filter((c) => c.ok).length, 1)
+  assert.ok(q.choices.every((c) => c.ok || c.why) && !/NaN|undefined|Infinity/.test(q.text + q.choices.map((c) => c.label)), `${name} L${lv}: ${q.text} ${q.choices.map((c) => c.label)}`)
+}
+// adaptive rule
+const { adapt } = await import('../src/content/adapt.js')
+let st = { level: 1, hist: [] }
+for (let i = 0; i < 4; i++) st = adapt(st.level, st.hist, true, 5000)
+assert.equal(st.level, 2, 'four quick right answers step up')
+st = adapt(st.level, st.hist, false); st = adapt(st.level, st.hist, false)
+assert.equal(st.level, 1, 'two misses step down')
+st = { level: 1, hist: [] }
+for (let i = 0; i < 4; i++) st = adapt(st.level, st.hist, true, 60000)
+assert.equal(st.level, 1, 'slow right answers do not step up')
+console.log('Levels and adaptive rule OK')
