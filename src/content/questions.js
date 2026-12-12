@@ -180,6 +180,14 @@ const CONTEXT = [
   ['The team worked in unison, lifting the table at the same moment.', 'in unison', 'together', ['slowly', 'carefully', 'alone']],
   ['The office will expedite the permit so it is ready tomorrow.', 'expedite', 'speed up', ['cancel', 'review', 'print']],
   ['Water is abundant in the rainy season, and the dams are full.', 'abundant', 'more than enough', ['dirty', 'missing', 'expensive']],
+  ['The road was obstructed by fallen trees, so no car could pass.', 'obstructed', 'blocked', ['repaired', 'widened', 'lit up']],
+  ['The office tried to accommodate every request, even the late ones.', 'accommodate', 'make room for', ['reject', 'count', 'delay']],
+  ['She gave a brief report that took only two minutes.', 'brief', 'short', ['clear', 'boring', 'late']],
+  ['The rule is temporary and will end next month.', 'temporary', 'lasting only a short time', ['strict', 'new', 'important']],
+  ['He was diligent, finishing his tasks early every day.', 'diligent', 'hard-working', ['lucky', 'quiet', 'new']],
+  ['The town is prone to floods because it sits by the river.', 'prone to', 'likely to have', ['safe from', 'proud of', 'far from']],
+  ['The two reports were identical, word for word.', 'identical', 'exactly the same', ['very long', 'both wrong', 'well written']],
+  ['The guard was vigilant and noticed every stranger.', 'vigilant', 'watchful', ['sleepy', 'friendly', 'strict']],
 ]
 // Harder words, and wrong meanings that fit the mood of the sentence, so they tempt.
 const CONTEXT_HARD = [
@@ -191,6 +199,12 @@ const CONTEXT_HARD = [
   ['Supplies were depleted by Friday, so the office ordered more.', 'depleted', 'used up', ['delivered', 'counted', 'damaged']],
   ['The witness was adamant that she saw the car, and nothing changed her mind.', 'adamant', 'firm and unwilling to change', ['unsure', 'honest', 'angry']],
   ['The memo was concise: three lines that said everything needed.', 'concise', 'short but complete', ['incomplete', 'formal', 'unclear']],
+  ['The staff found the new process cumbersome; it took ten steps to file one form.', 'cumbersome', 'slow and awkward to use', ['expensive', 'unfair', 'new and untested']],
+  ['The director gave an equivocal answer, so both sides thought she agreed with them.', 'equivocal', 'unclear on purpose', ['polite', 'incomplete', 'hurried']],
+  ['His part was negligible; the project would have ended the same without it.', 'negligible', 'too small to matter', ['harmful', 'secret', 'late']],
+  ['The clerk was punctilious about forms, checking every comma.', 'punctilious', 'very careful about small details', ['slow', 'bossy', 'nervous']],
+  ['The board\'s decision was unanimous: all nine members voted yes.', 'unanimous', 'agreed by everyone', ['made quickly', 'made in secret', 'final']],
+  ['Her tone was conciliatory as she tried to end the argument.', 'conciliatory', 'meant to make peace', ['firm', 'tired', 'sarcastic']],
 ]
 function contextQ(level = 1) {
   const [s, w, right, wrong] = pick(level === 1 ? CONTEXT : CONTEXT_HARD)
@@ -213,6 +227,11 @@ const SV = [
   ['Everyone in the office', true, '"Everyone" is treated as one group, singular.'],
   ['Ana and her brother', false, 'Two people joined by "and" make a plural subject.'],
   ['The team leader, along with the interns,', true, '"Along with the interns" is extra. The subject is "team leader", singular.'],
+  ['The committee', true, 'The committee acts as one group here, so the verb is singular.'],
+  ['Either the interns or the supervisor', true, 'With "either…or", the verb follows the nearer subject: "supervisor", singular.'],
+  ['Either the supervisor or the interns', false, 'With "either…or", the verb follows the nearer subject: "interns", plural.'],
+  ['One of the clerks', true, 'The subject is "One". "Of the clerks" just describes it.'],
+  ['Several of the clerks', false, '"Several" means more than one, so the verb is plural.'],
 ]
 // [rest of sentence, singular verb, plural verb, wrong forms if singular, wrong forms if plural]
 const VERBS = [
@@ -290,6 +309,37 @@ function fileQ(level = 1) {
   })
 }
 
+
+const WORDS = ['accommodate', 'occurrence', 'receive', 'separate', 'necessary', 'maintenance', 'government', 'privilege', 'embarrass', 'recommend', 'committee', 'definitely', 'conscientious', 'questionnaire', 'bureaucracy', 'liaison', 'miscellaneous', 'procedure', 'guarantee', 'personnel', 'achievement', 'calendar', 'colleague', 'correspondence', 'environment', 'license', 'occasion', 'referred', 'schedule', 'sufficient']
+const MISSPELL = [
+  (w) => w.replace(/([a-z])\1/, '$1'), // drop one of a double letter
+  (w) => { const m = [...w.matchAll(/[bcdfglmnprst](?=[aeiou])/g)]; if (!m.length) return w; const x = pick(m); return w.slice(0, x.index) + x[0] + x[0] + w.slice(x.index + 1) }, // double a single letter
+  (w) => (w.includes('ie') ? w.replace('ie', 'ei') : w.replace('ei', 'ie')),
+  (w) => { const idx = [...w].map((c, i) => ('aei'.includes(c) && i > 0 && i < w.length - 1 ? i : -1)).filter((i) => i > 0); if (!idx.length) return w; const i = pick(idx); return w.slice(0, i) + pick('aei'.replace(w[i], '').split('')) + w.slice(i + 1) },
+]
+function misspellings(w, n) {
+  const out = new Set()
+  for (let t = 0; t < 60 && out.size < n; t++) { const x = pick(MISSPELL)(w); if (x !== w && !WORDS.includes(x)) out.add(x) }
+  return [...out]
+}
+function spellQ(level = 1) {
+  if (level < 3) {
+    const w = pick(WORDS)
+    return makeQ({
+      section: 'clerical', topic: 'spelling', level, text: 'Which word is spelled correctly?', right: w,
+      wrong: misspellings(w, 3).map((x) => ({ label: x, why: `Look closely at the doubled letters, ie/ei and the vowels. The right spelling is "${w}".` })),
+      explain: `"${w}". Say it in chunks and picture each one.`,
+    })
+  }
+  // level 3: three correct words and one that is slightly off
+  const ws = shuffle(WORDS).slice(0, 4), bad = misspellings(ws[0], 1)[0]
+  return makeQ({
+    section: 'clerical', topic: 'spelling', level, text: 'Which word is misspelled?', right: bad,
+    wrong: ws.slice(1).map((x) => ({ label: x, why: `"${x}" is spelled correctly. The misspelled one is "${bad}" (should be "${ws[0]}").` })),
+    explain: `"${bad}" should be "${ws[0]}".`,
+  })
+}
+
 /* ---------- General Info ---------- */
 // Facts from the 1987 Constitution and RA 6713. Each: [question, answer, easy wrongs, hard wrongs, note]
 const GI = [
@@ -307,6 +357,29 @@ const GI = [
   ['Which agency issues Philippine passports?', 'DFA', ['DOJ', 'DILG', 'PSA'], ['Bureau of Immigration', 'DOJ', 'PSA'], 'DFA, Department of Foreign Affairs. Immigration checks passports at the border but doesn\'t issue them.'],
   ['Who heads the Civil Service Commission?', 'A Chairperson, with two Commissioners', ['The Secretary of Labor', 'The Senate President', 'The Ombudsman'], ['A Chairperson, with four Commissioners', 'A Chairperson, with one Commissioner', 'Three Commissioners who take turns as head'], 'Article IX-B: a Chairman and two Commissioners.'],
   ['"Public office is a public trust" is found in which article?', 'Article XI, Accountability of Public Officers', ['Article VIII, Judicial Department', 'Article XIV, Education', 'Article I, National Territory'], ['Article IX, Constitutional Commissions', 'Article III, Bill of Rights', 'Article II, State Policies'], 'Article XI, Section 1.'],
+  ['What is the minimum age to run for President?', '40', ['25', '30', '60'], ['35', '45', '42'], 'Article VII: at least 40 years old on election day. Senators need 35; House members need 25.'],
+  ['What is the minimum age to run for Senator?', '35', ['18', '50', '60'], ['40', '30', '25'], 'Article VI: at least 35 years old on election day. The President needs 40; House members need 25.'],
+  ['How long is a Senator\'s term?', '6 years, up to 2 terms in a row', ['3 years, no limit', '4 years, up to 2 terms', '9 years, one term'], ['6 years, no limit', '3 years, up to 3 terms in a row', '6 years, one term only'], 'Article VI: senators serve 6 years, at most 2 terms in a row. House members serve 3 years, at most 3 in a row.'],
+  ['How long is a House member\'s term?', '3 years, up to 3 terms in a row', ['6 years, no limit', '1 year, no limit', '9 years, one term'], ['6 years, up to 2 terms in a row', '3 years, up to 2 terms in a row', '4 years, up to 3 terms in a row'], 'Article VI: House members serve 3 years, at most 3 terms in a row.'],
+  ['How many justices sit on the Supreme Court?', '15', ['9', '24', '5'], ['14', '13', '16'], 'Article VIII: a Chief Justice and 14 Associate Justices, 15 in all.'],
+  ['What are the official languages of the Philippines?', 'Filipino and English', ['Spanish and English', 'English only', 'Tagalog only'], ['Filipino only', 'Filipino, English and Spanish', 'Tagalog and English'], 'Article XIV: Filipino and English are official. Spanish and Arabic are promoted on a voluntary basis.'],
+  ['How many articles does the 1987 Constitution have?', '18', ['10', '25', '12'], ['17', '16', '19'], 'The 1987 Constitution has 18 articles.'],
+  ['When was the 1987 Constitution ratified?', 'February 2, 1987', ['June 12, 1898', 'July 4, 1946', 'September 21, 1972'], ['February 25, 1986', 'January 17, 1973', 'February 2, 1986'], 'It was ratified in a plebiscite on February 2, 1987. February 25, 1986 is the end of the EDSA People Power Revolution.'],
+  ['The Commission on Human Rights is created under which article?', 'Article XIII, Social Justice and Human Rights', ['Article I, National Territory', 'Article VII, Executive Department', 'Article XVI, General Provisions'], ['Article III, Bill of Rights', 'Article IX, Constitutional Commissions', 'Article XI, Accountability of Public Officers'], 'Article XIII creates the CHR. It is not one of the three Constitutional Commissions in Article IX.'],
+  ['Which office does the Constitution call the "protectors of the people"?', 'The Ombudsman and his Deputies', ['The Department of Tourism', 'The Senate President', 'The Department of Health'], ['The Commission on Human Rights', 'The Civil Service Commission', 'The Commission on Audit'], 'Article XI, Section 12: the Ombudsman and his Deputies, as protectors of the people.'],
+  ['What is RA 9485?', 'Anti-Red Tape Act of 2007', ['Clean Air Act', 'Data Privacy Act', 'Local Government Code'], ['Ease of Doing Business Act of 2018', 'Anti-Graft and Corrupt Practices Act', 'Code of Conduct for Public Officials'], 'RA 9485 is the Anti-Red Tape Act of 2007. RA 11032 (2018), the Ease of Doing Business Act, amended it.'],
+  ['Which law is the Anti-Graft and Corrupt Practices Act?', 'RA 3019', ['RA 9003', 'RA 8749', 'RA 10173'], ['RA 6713', 'RA 9485', 'RA 7160'], 'RA 3019 is the Anti-Graft and Corrupt Practices Act. RA 6713 is the Code of Conduct.'],
+  ['Which law covers waste segregation and solid waste management?', 'RA 9003, Ecological Solid Waste Management Act', ['RA 6713, Code of Conduct', 'RA 7160, Local Government Code', 'RA 3019, Anti-Graft Act'], ['RA 8749, Clean Air Act', 'RA 9275, Clean Water Act', 'RA 9729, Climate Change Act'], 'RA 9003 (2000) is the Ecological Solid Waste Management Act.'],
+  ['Under RA 6713, how soon must offices act on letters from the public?', 'Within 15 working days', ['Within 1 year', 'Whenever possible', 'Within 90 days'], ['Within 5 working days', 'Within 30 days', 'Within 10 working days'], 'RA 6713, Section 5: act on letters and requests within 15 working days from receipt.'],
+  ['Which is NOT one of the norms of conduct in RA 6713?', 'Loyalty to one\'s political party', ['Professionalism', 'Simple living', 'Political neutrality'], ['Responsiveness to the public', 'Nationalism and patriotism', 'Justness and sincerity'], 'The 8 norms: commitment to public interest, professionalism, justness and sincerity, political neutrality, responsiveness to the public, nationalism and patriotism, commitment to democracy, simple living.'],
+  ['Which agency runs the Pantawid Pamilyang Pilipino Program (4Ps)?', 'DSWD', ['DOH', 'DPWH', 'DOT'], ['DOLE', 'DILG', 'DepEd'], 'DSWD, Department of Social Welfare and Development.'],
+  ['Which agency prepares the national budget?', 'DBM', ['DOT', 'DENR', 'DFA'], ['DOF', 'COA', 'BIR'], 'DBM, Department of Budget and Management. DOF handles revenue; COA audits spending.'],
+  ['Which department looks after overseas Filipino workers?', 'DMW', ['DOT', 'DENR', 'DPWH'], ['DOLE', 'DFA', 'DTI'], 'DMW, Department of Migrant Workers, created by RA 11641 in 2021.'],
+  ['Which department oversees local government units and the PNP?', 'DILG', ['DOT', 'DOH', 'DTI'], ['DND', 'DOJ', 'DBM'], 'DILG, Department of the Interior and Local Government. DND oversees the armed forces.'],
+  ['Which department collects taxes through the BIR?', 'DOF', ['DOH', 'DepEd', 'DOT'], ['DBM', 'COA', 'DTI'], 'DOF, Department of Finance. The BIR is under it.'],
+  ['Which department leads science and technology research?', 'DOST', ['DOT', 'DSWD', 'DPWH'], ['DICT', 'DepEd', 'CHED'], 'DOST, Department of Science and Technology.'],
+  ['Which department protects consumers and promotes trade?', 'DTI', ['DOH', 'DENR', 'DND'], ['DOF', 'DA', 'DOLE'], 'DTI, Department of Trade and Industry.'],
+  ['Which department oversees the armed forces?', 'DND', ['DOT', 'DepEd', 'DTI'], ['DILG', 'DOJ', 'DFA'], 'DND, Department of National Defense. The PNP is under DILG.'],
 ]
 function giQ(level = 1) {
   const [text, right, easy, hard, note] = pick(GI)
@@ -323,6 +396,7 @@ export const TOPICS = {
   agreement: { section: 'verbal', name: 'Subject–verb agreement', gen: agreementQ },
   compare: { section: 'clerical', name: 'Spot the difference', gen: compareQ },
   filing: { section: 'clerical', name: 'Alphabetical filing', gen: fileQ },
+  spelling: { section: 'clerical', name: 'Spelling', gen: spellQ },
   facts: { section: 'general', name: 'Constitution & agencies', gen: giQ },
 }
 export const topicsOf = (sec) => Object.keys(TOPICS).filter((k) => TOPICS[k].section === sec)

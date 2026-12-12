@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { adapt } from './content/adapt.js'
 
 const KEY = 'cscrev.v1'
-const blank = () => ({ theme: null, planStart: null, done: {}, days: [], tries: {}, mistakes: [], mocks: [], levels: {}, hist: {} })
+const blank = () => ({ theme: null, planStart: null, done: {}, days: [], tries: {}, mistakes: [], mocks: [], levels: {}, hist: {}, run: null })
 let state = blank()
 try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY)) } } catch { /* first visit or blocked storage */ }
 const subs = new Set()

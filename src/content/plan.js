@@ -7,7 +7,7 @@ export const WEEKS = [
   { name: 'Speed', blurb: 'Timed sets: 1 minute per item.' },
   { name: 'Polish', blurb: 'Fix your mistakes, then full mock exams.' },
 ]
-const ORDER = ['workrate', 'series', 'context', 'compare', 'facts', 'percent', 'analogy', 'agreement', 'filing', 'fraction']
+const ORDER = ['workrate', 'series', 'context', 'compare', 'facts', 'percent', 'analogy', 'agreement', 'filing', 'fraction', 'spelling']
 const SECS = Object.keys(SECTIONS)
 
 export function dayIndex(planStart, now = new Date()) {

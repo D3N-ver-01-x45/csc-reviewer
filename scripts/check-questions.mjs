@@ -27,8 +27,17 @@ console.log('All question generators OK')
 
 // mock exam: section counts add up, and the weighted score is right
 const { buildExam, scoreExam } = await import('../src/content/exam.js')
-for (const n of [20, 50]) assert.equal(buildExam(n).length, n)
-const items = buildExam(20)
+const { MOCKS } = await import('../src/content/exam.js')
+for (const [k, m] of Object.entries(MOCKS)) {
+  const ex = buildExam(k)
+  assert.equal(ex.length, m.items, k)
+  assert.ok(Math.abs(Object.values(m.weights).reduce((a, b) => a + b) - 1) < 1e-9, `${k} weights sum to 1`)
+  const secs = new Set(ex.map((q) => q.section))
+  assert.equal(secs.has('analytical'), k !== 'sub', `${k}: Analytical only in Professional`)
+  assert.equal(secs.has('clerical'), k === 'sub', `${k}: Clerical only in Sub-Professional`)
+  console.log(`${k}: ${ex.length} items, ${ex.length - new Set(ex.map((q) => q.text)).size} repeats`)
+}
+const items = buildExam('quick')
 const all = Object.fromEntries(items.map((q, i) => [i, q.choices.findIndex((c) => c.ok)]))
 assert.equal(scoreExam(items, all).score, 1)
 assert.equal(scoreExam(items, {}).score, 0)
@@ -36,6 +45,7 @@ console.log('Mock exam scoring OK')
 
 // harder levels: still exactly one right answer, and no two choices with the same value
 const val = (l) => {
+  if (!/^₱?[\d,]+(\.\d+)?( \d+\/\d+)?( [a-z]+)?$|^\d+\/\d+( [a-z]+)?$/.test(l)) return l // plain text choice
   const m = l.replace(/[₱,]/g, '').replace(/\s+[a-zA-Z].*$/, '').match(/^(\d+)(?: (\d+)\/(\d+))?$|^(\d+)\/(\d+)$|^(\d+(?:\.\d+)?)/)
   if (!m) return l
   if (m[4]) return +m[4] / +m[5]
