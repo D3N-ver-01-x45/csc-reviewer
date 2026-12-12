@@ -3,6 +3,7 @@ import { LESSONS } from '../lessons/index.js'
 import { TOPICS } from '../content/questions.js'
 import { update } from '../store.js'
 import { Icon, SecChip } from '../ui.jsx'
+import { FocusBar, cheer } from '../focus.jsx'
 import { shuffle } from '../content/util.js'
 import { Svg } from '../lessons/kit.jsx'
 
@@ -61,7 +62,7 @@ export default function Lesson({ q }) {
     if (last) { setP(L.make(q.a ? {} : q)); setI(0); opts.current = {}; return } // start over with new numbers
     setI(i + 1)
   }
-  const solve = (msg) => { setSolved(true); setHint(msg) }
+  const solve = (msg) => { setSolved(true); setHint(msg); cheer() }
   const choose = (v) => {
     const c = s.check(p)
     if (v === c.right) { setPicks({ ...picks, [v]: 'ok' }); solve(s.yes(p)); if (!last) setTimeout(() => setI((x) => x + 1), reduce ? 400 : 1400) }
@@ -114,6 +115,7 @@ export default function Lesson({ q }) {
         <button className="btn" aria-pressed={big} onClick={() => { const b = !big; setBig(b); document.documentElement.dataset.big = b ? '1' : '' }}>Bigger text</button>
         <label>Font <select defaultValue={getComputedStyle(document.documentElement).getPropertyValue('--font').includes('Atkinson') ? 'atk' : 'lex'} onChange={(e) => document.documentElement.style.setProperty('--font', FONTS[e.target.value])}><option value="lex">Lexend</option><option value="atk">Atkinson Hyperlegible</option></select></label>
       </div>
+      <FocusBar />
     </>
   )
 }

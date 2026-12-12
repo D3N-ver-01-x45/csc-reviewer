@@ -4,6 +4,7 @@ import { pick, shuffle } from '../content/util.js'
 import { recordAnswer, update, getState } from '../store.js'
 import { Question, Feedback, SecChip, Bar, Icon, Ring } from '../ui.jsx'
 import { LESSONS } from '../lessons/index.js'
+import { FocusBar, cheer } from '../focus.jsx'
 
 // A short set of questions. ?topic=percent | ?mix=verbal | ?mix=all | ?retry=1 (mistake list), &n=6 &timed=1 &bite=id
 function nextQ(q) {
@@ -36,7 +37,7 @@ export default function Practice({ q }) {
     if (picked != null) return
     setPicked(i)
     setChange(recordAnswer(cur, cur.choices[i], performance.now() - shownAt.current))
-    if (cur.choices[i].ok) setRight(right + 1)
+    if (cur.choices[i].ok) { setRight(right + 1); cheer() }
   }
   const advance = () => {
     if (k + 1 >= n) {
@@ -82,6 +83,7 @@ export default function Practice({ q }) {
           <button className="btn main grow" onClick={advance}>{k + 1 >= n ? 'Finish' : 'Next'}<Icon n="next" /></button>
         </Feedback>
       )}
+      <FocusBar />
     </>
   )
 }

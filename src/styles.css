@@ -167,3 +167,14 @@ a.item:hover { border-color: var(--teal) }
 .credit details a { display: inline-block; margin: 2px 8px 2px 0; color: var(--tealink) }
 @media (prefers-reduced-motion: reduce) { .flip .face { transition: none } .draw, .fade, .match .no { animation: none; stroke-dashoffset: 0; opacity: 1 } }
 .qimg { display: block; width: 120px; height: 120px; object-fit: contain; margin: 0 auto 10px }
+/* Focus tools */
+.confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 50 }
+.focusbar { margin-top: 22px; opacity: .85 }
+.pomo { position: relative }
+.round.on { width: auto; min-width: 44px; padding: 0 10px; border-radius: 22px; font-weight: 700; color: inherit }
+.round.on small { font-size: 15px; font-variant-numeric: tabular-nums }
+.pomo-pop { position: absolute; right: 0; top: 52px; width: min(300px, 80vw); z-index: 20; box-shadow: 0 8px 24px rgb(0 0 0 / .15) }
+.pomo-pop .row { margin-top: 10px }
+:root[data-focus='1'] nav.tabs { display: none }
+.exitfocus { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 6; box-shadow: 0 4px 14px rgb(0 0 0 / .15) }
+:root[data-focus='1'] main { padding-bottom: 80px }

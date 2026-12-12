@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AGENCIES, GROUPS, SRC } from '../content/agencies.js'
 import { shuffle } from '../content/util.js'
 import { Icon } from '../ui.jsx'
+import { cheer } from '../focus.jsx'
 
 const logo = (k) => `./logos/${k}.png`
 const by = Object.fromEntries(AGENCIES.map((a) => [a.key, a]))
@@ -42,7 +43,7 @@ function Match() {
   const [miss, setMiss] = useState(0)
   const tryJob = (j) => {
     if (!sel || done.includes(j)) return
-    if (sel === j) { setDone((d) => [...d, j]); setSel(null) }
+    if (sel === j) { setDone((d) => [...d, j]); setSel(null); if (done.length + 1 === set.length) cheer() }
     else { setBad(j); setMiss((m) => m + 1); setTimeout(() => setBad(null), 700) }
   }
   const next = () => { const s = round(); setSet(s); setJobs(shuffle(s)); setDone([]); setSel(null); setMiss(0) }
