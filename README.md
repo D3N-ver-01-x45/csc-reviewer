@@ -19,3 +19,7 @@ npm run build    # static site in dist/
 ```
 
 Pushing to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`.
+
+## Credits
+
+Some verbal, analytical, clerical and General Information items are adapted from [csc-reviewer](https://github.com/agurokeendavid/csc-reviewer) by Keen David Aguro, MIT License (see `src/content/ref/LICENSE`).

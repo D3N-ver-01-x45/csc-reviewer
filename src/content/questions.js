@@ -403,3 +403,34 @@ export const topicsOf = (sec) => Object.keys(TOPICS).filter((k) => TOPICS[k].sec
 // levels: { topic: 1..3 } from the learner's progress
 export const genFor = (topic, levels = {}) => TOPICS[topic].gen(levels[topic] || 1)
 export const genSection = (sec, levels = {}) => genFor(pick(topicsOf(sec)), levels)
+
+/* ---------- Items adapted from csc-reviewer by Keen David Aguro (MIT) ---------- */
+import { verbal as RV } from './ref/verbal.js'
+import { generalGroups as RG } from './ref/general.js'
+import { makeAnalytical, makeClerical } from './ref/skills.js'
+
+const RA = makeAnalytical(), RC = makeClerical()
+const tupleQ = (section, topic) => (t) => makeQ({
+  section, topic, level: 1, text: t[1], right: String(t[2]),
+  wrong: t.slice(3, 6).map((w) => ({ label: String(w), why: t[6] })), explain: t[6],
+})
+const pool = (src, names) => src.filter((t) => names.includes(t[0]))
+const fixed = (section, topic, items) => () => tupleQ(section, topic)(pick(items))
+const GROUPED = RG.flatMap((g) => g.items.map((it) => [g.topic, ...it]))
+
+Object.assign(TOPICS, {
+  meaning: { section: 'verbal', name: 'Word meaning (English & Filipino)', gen: fixed('verbal', 'meaning', pool(RV, ['Word meaning', 'Kahulugan ng salita'])) },
+  completion: { section: 'verbal', name: 'Sentence completion', gen: fixed('verbal', 'completion', pool(RV, ['Sentence completion', 'Pagbuo ng pangungusap'])) },
+  errors: { section: 'verbal', name: 'Spot the error', gen: fixed('verbal', 'errors', pool(RV, ['Error recognition', 'Sentence structure', 'Pagkilala sa mali'])) },
+  paragraph: { section: 'verbal', name: 'Paragraph order', gen: fixed('verbal', 'paragraph', pool(RV, ['Paragraph organization', 'Pag-aayos ng talata'])) },
+  reading: { section: 'verbal', name: 'Reading comprehension', gen: fixed('verbal', 'reading', pool(RV, ['Reading comprehension', 'Pag-unawa sa binasa'])) },
+  logic: { section: 'analytical', name: 'Assumptions & conclusions', gen: fixed('analytical', 'logic', pool(RA, ['Drawing conclusions', 'Assumptions and conclusions'])) },
+  symbolic: { section: 'analytical', name: 'Symbol rules', gen: fixed('analytical', 'symbolic', pool(RA, ['Symbolic logic'])) },
+  data: { section: 'analytical', name: 'Reading data', gen: fixed('analytical', 'data', pool(RA, ['Data interpretation'])) },
+  numfile: { section: 'clerical', name: 'Number filing', gen: fixed('clerical', 'numfile', pool(RC, ['Numerical filing'])) },
+  civics: { section: 'general', name: 'Ethics, rights & environment', gen: fixed('general', 'civics', GROUPED) },
+})
+// Curated misspellings: mix them into the spelling topic.
+const RSPELL = pool(RC, ['Spelling'])
+const ownSpell = TOPICS.spelling.gen
+TOPICS.spelling.gen = (level = 1) => (level < 3 && Math.random() < 0.5 ? { ...tupleQ('clerical', 'spelling')(pick(RSPELL)), level } : ownSpell(level))

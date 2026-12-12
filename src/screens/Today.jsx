@@ -48,7 +48,7 @@ export default function Today() {
       </div>
       {d >= 27 && <p className="sub" style={{ marginTop: 16 }}>You reached the end of the 4-week plan. Keep taking mock exams, or start the plan again.</p>}
       <button className="btn" style={{ marginTop: 20 }} onClick={() => confirm('Start the 4-week plan again from Day 1? Your scores and mistakes stay.') && update(() => ({ planStart: today(), done: {} }))}>Restart the plan</button>
-      <p className="foot">Independent study aid. Not affiliated with or endorsed by the Civil Service Commission.</p>
+      <p className="foot">Independent study aid. Not affiliated with or endorsed by the Civil Service Commission.<br />Some questions adapted from <a href="https://github.com/agurokeendavid/csc-reviewer" style={{ color: 'inherit' }}>csc-reviewer by Keen David Aguro</a> (MIT License).</p>
     </>
   )
 }
