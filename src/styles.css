@@ -178,3 +178,17 @@ a.item:hover { border-color: var(--teal) }
 :root[data-focus='1'] nav.tabs { display: none }
 .exitfocus { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 6; box-shadow: 0 4px 14px rgb(0 0 0 / .15) }
 :root[data-focus='1'] main { padding-bottom: 80px }
+/* Progress: streak week, badges */
+.week { display: flex; gap: 6px; margin: 12px 0 8px }
+.week span { flex: 1; height: 54px; border-radius: 12px; border: 2px solid var(--mint); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 4px; color: var(--soft) }
+.week span.on { border-color: var(--warn); color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, var(--card)) }
+.week small { font-size: 11px }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px }
+.badge { border: 2px solid var(--line); border-radius: 16px; padding: 12px; text-align: center; background: var(--card); opacity: .6 }
+.badge.on { opacity: 1; border-color: var(--teal) }
+.badge.new { animation: pop .6s ease 2 }
+.badge b { display: block; margin-top: 6px } .badge small { color: var(--soft); font-size: 12px; line-height: 1.3; display: block }
+.medal { width: 46px; height: 46px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--mint); color: var(--soft) }
+.badge.on .medal { background: linear-gradient(135deg, var(--teal), #f5b83d); color: #fff }
+@keyframes pop { 50% { transform: scale(1.08) } }
+@media (prefers-reduced-motion: reduce) { .badge.new { animation: none } }

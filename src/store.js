@@ -30,15 +30,16 @@ export function recordAnswer(q, choice, ms) {
   update((s) => {
     const t = s.tries[q.topic] || { right: 0, tried: 0 }
     const tries = { ...s.tries, [q.topic]: { right: t.right + (choice.ok ? 1 : 0), tried: t.tried + 1 } }
-    let mistakes = s.mistakes
+    let mistakes = s.mistakes, fixed = s.fixed || 0
     if (!choice.ok) {
       const old = mistakes.find((m) => m.q.text === q.text)
       const entry = { q, picked: choice.label, why: choice.why, at: Date.now(), count: (old?.count || 0) + 1 }
       mistakes = [entry, ...mistakes.filter((m) => m !== old)].slice(0, 60)
     } else {
+      if (mistakes.some((m) => m.q.text === q.text)) fixed++
       mistakes = mistakes.filter((m) => m.q.text !== q.text) // answered right on retry: clear it
     }
-    return { tries, mistakes, days: s.days.includes(today()) ? s.days : [...s.days, today()],
+    return { tries, mistakes, fixed, days: s.days.includes(today()) ? s.days : [...s.days, today()],
       levels: { ...s.levels, [q.topic]: a.level }, hist: { ...s.hist, [q.topic]: a.hist } }
   })
   return a.change

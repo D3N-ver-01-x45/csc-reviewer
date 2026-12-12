@@ -3,6 +3,7 @@ import { WEEKS, biteList, dayIndex } from '../content/plan.js'
 import { SECTIONS } from '../content/questions.js'
 import { useStore, update, today, streak } from '../store.js'
 import { Icon, Bar } from '../ui.jsx'
+import { ReadyCard } from './Progress.jsx'
 
 const href = (b) => {
   if (b.kind === 'lesson') return `#/lesson?topic=${b.topic}&bite=${b.id}`
@@ -37,6 +38,7 @@ export default function Today() {
           {WEEKS.map((x, i) => <span key={i} className={i < w ? 'past' : i === w ? 'now' : ''}>Wk {i + 1}<small>{x.name}</small></span>)}
         </div>
       </div>
+      <div style={{ marginTop: 12 }}><ReadyCard /></div>
       <h2>Today's bites</h2>
       <div className="stack">
         {bites.map((b) => (

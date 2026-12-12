@@ -8,6 +8,7 @@ import Practice from './screens/Practice.jsx'
 import Mistakes from './screens/Mistakes.jsx'
 import Mock from './screens/Mock.jsx'
 import Agencies from './screens/Agencies.jsx'
+import Progress from './screens/Progress.jsx'
 import { Pomodoro } from './focus.jsx'
 
 // Hash routes, e.g. #/practice?topic=percent&n=6 — works on GitHub Pages with no server config.
@@ -17,7 +18,7 @@ const parse = () => {
 }
 
 const TABS = [['/today', 'Today', 'home'], ['/learn', 'Learn', 'book'], ['/mistakes', 'Mistakes', 'list'], ['/mock', 'Mock exam', 'timer']]
-const TITLES = { '/today': 'CSC Reviewer', '/learn': 'Learn', '/mistakes': 'Mistake list', '/mock': 'Mock exam', '/lesson': 'Lesson', '/practice': 'Practice', '/agencies': 'Agencies' }
+const TITLES = { '/today': 'CSC Reviewer', '/learn': 'Learn', '/mistakes': 'Mistake list', '/mock': 'Mock exam', '/lesson': 'Lesson', '/practice': 'Practice', '/agencies': 'Agencies', '/progress': 'Progress' }
 
 export default function App() {
   const [r, setR] = useState(parse)
@@ -31,8 +32,8 @@ export default function App() {
   useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light' }, [dark])
   useEffect(() => { document.documentElement.dataset.focus = s.focus ? '1' : '' }, [s.focus])
 
-  const Screen = { '/learn': Learn, '/lesson': Lesson, '/practice': Practice, '/mistakes': Mistakes, '/mock': Mock, '/agencies': Agencies }[r.path] || Today
-  const tab = ['/lesson', '/practice', '/agencies'].includes(r.path) ? '/learn' : r.path
+  const Screen = { '/learn': Learn, '/lesson': Lesson, '/practice': Practice, '/mistakes': Mistakes, '/mock': Mock, '/agencies': Agencies, '/progress': Progress }[r.path] || Today
+  const tab = ['/lesson', '/practice', '/agencies'].includes(r.path) ? '/learn' : r.path === '/progress' ? '/today' : r.path
   return (
     <>
       <header className="top">

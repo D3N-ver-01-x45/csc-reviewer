@@ -92,3 +92,15 @@ for (const [name, t] of Object.entries(TOPICS)) for (const lv of [1, 2, 3]) for 
   if (['ruler', 'jumps'].includes(q.show?.kind)) for (const c of q.choices) assert.ok(Number.isFinite(num(c.label)), `${name}: why replay can't read "${c.label}"`)
 }
 console.log('Why replays OK')
+
+// Readiness, streaks and badges
+import { readiness, bestStreak, earned } from '../src/content/progress.js'
+const empty = { tries: {}, levels: {}, mocks: [], days: [] }
+assert.equal(readiness(empty).v, 0)
+const full = { tries: Object.fromEntries(Object.keys(TOPICS).map((k) => [k, { right: 40, tried: 40 }])), levels: Object.fromEntries(Object.keys(TOPICS).map((k) => [k, 3])), mocks: [], days: [] }
+assert.ok(Math.abs(readiness(full).v - 1) < 1e-9 && Math.abs(readiness(full, 'sub').v - 1) < 1e-9, 'perfect learner is 100% ready')
+assert.equal(readiness({ ...full, mocks: [{ type: 'pro', score: 0.5 }] }).v, 0.75)
+assert.equal(bestStreak(['2026-01-30', '2026-01-31', '2026-02-01', '2026-02-05']), 3)
+assert.equal(bestStreak([]), 0)
+assert.deepEqual(earned(empty), [])
+console.log('Readiness and badges OK')
