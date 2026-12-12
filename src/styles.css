@@ -137,3 +137,33 @@ a.item:hover { border-color: var(--teal) }
 .why-letters { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 }
 .why-letters span { min-width: 22px; padding: 4px 0; text-align: center; font-weight: 700; font-size: 1.1em; border: 2px solid var(--mint); border-radius: 6px; transition: border-color .3s, color .3s }
 .why-note { margin: 8px 0 }
+/* Agencies: flip cards, match game, branches map */
+.flips { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px }
+.flip { position: relative; height: 190px; border: 0; padding: 0; background: none; perspective: 800px; cursor: pointer; font: inherit; color: inherit }
+.flip .face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px;
+  border: 2px solid var(--mint); border-radius: 16px; background: var(--card); backface-visibility: hidden; transition: transform .5s; text-align: center }
+.flip .front img { width: 82%; max-height: 150px; object-fit: contain }
+.flip .back { transform: rotateY(180deg); border-color: var(--teal) }
+.flip .back b { font-size: 1.2em } .flip .back small { color: var(--soft); line-height: 1.2 } .flip .back span { font-size: .85em; line-height: 1.3 }
+.flip.on .front { transform: rotateY(-180deg) } .flip.on .back { transform: rotateY(0) }
+.match { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px }
+.match button { font: inherit; color: inherit; cursor: pointer; text-align: left }
+.mlogo { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 96px; padding: 8px }
+.mlogo img { width: 70px; height: 70px; object-fit: contain }
+.mjob { min-height: 96px; padding: 10px 12px; line-height: 1.3 }
+.mlogo.sel { border-color: var(--teal); box-shadow: 0 0 0 3px var(--mint) }
+.match .ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--card)) }
+.match .no { border-color: var(--bad); animation: shake .4s }
+.fbline.no { color: var(--bad); font-weight: 700 }
+@keyframes shake { 25% { transform: translateX(-6px) } 75% { transform: translateX(6px) } }
+.draw { stroke-dasharray: 600; stroke-dashoffset: 600; animation: draw 1s ease forwards }
+.fade { opacity: 0; animation: fadein .5s ease forwards }
+@keyframes draw { to { stroke-dashoffset: 0 } } @keyframes fadein { to { opacity: 1 } }
+.facts { margin: 8px 0; padding-left: 20px; line-height: 1.5 }
+.logos { display: flex; flex-wrap: wrap; gap: 10px }
+.logos figure { margin: 0; text-align: center; font-size: .85em; width: 70px }
+.logos img { width: 60px; height: 60px; object-fit: contain }
+.credit { margin-top: 20px; font-size: .85em; color: var(--soft) }
+.credit details a { display: inline-block; margin: 2px 8px 2px 0; color: var(--tealink) }
+@media (prefers-reduced-motion: reduce) { .flip .face { transition: none } .draw, .fade, .match .no { animation: none; stroke-dashoffset: 0; opacity: 1 } }
+.qimg { display: block; width: 120px; height: 120px; object-fit: contain; margin: 0 auto 10px }

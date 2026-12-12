@@ -24,6 +24,11 @@ export default function Learn({ q }) {
               <Icon n="next" />
             </a>
           ))}
+          <a className="card item" href="#/agencies" style={{ '--c': 'var(--s-gen)' }}>
+            <span className="ic"><Icon n="book" /></span>
+            <span className="grow"><b>Agency logos and government map</b><small>Flip cards, a match game and the branches of government</small></span>
+            <Icon n="next" />
+          </a>
         </div>
       </>
     )
@@ -34,6 +39,7 @@ export default function Learn({ q }) {
       <h1>{v.name}</h1>
       <p className="sub">Each set uses new numbers and wording, so you learn the idea, not the answer.</p>
       <div className="stack">
+        {sec === 'general' && <a className="btn main" href="#/agencies"><Icon n="book" />Agency logos, match game and branches map</a>}
         {topicsOf(sec).map((k) => {
           const t = TOPICS[k], tr = s.tries[k]
           return (

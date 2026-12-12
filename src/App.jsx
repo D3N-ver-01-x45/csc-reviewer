@@ -7,6 +7,7 @@ import Lesson from './screens/Lesson.jsx'
 import Practice from './screens/Practice.jsx'
 import Mistakes from './screens/Mistakes.jsx'
 import Mock from './screens/Mock.jsx'
+import Agencies from './screens/Agencies.jsx'
 
 // Hash routes, e.g. #/practice?topic=percent&n=6 — works on GitHub Pages with no server config.
 const parse = () => {
@@ -15,7 +16,7 @@ const parse = () => {
 }
 
 const TABS = [['/today', 'Today', 'home'], ['/learn', 'Learn', 'book'], ['/mistakes', 'Mistakes', 'list'], ['/mock', 'Mock exam', 'timer']]
-const TITLES = { '/today': 'CSC Reviewer', '/learn': 'Learn', '/mistakes': 'Mistake list', '/mock': 'Mock exam', '/lesson': 'Lesson', '/practice': 'Practice' }
+const TITLES = { '/today': 'CSC Reviewer', '/learn': 'Learn', '/mistakes': 'Mistake list', '/mock': 'Mock exam', '/lesson': 'Lesson', '/practice': 'Practice', '/agencies': 'Agencies' }
 
 export default function App() {
   const [r, setR] = useState(parse)
@@ -28,8 +29,8 @@ export default function App() {
   const dark = s.theme ? s.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
   useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light' }, [dark])
 
-  const Screen = { '/learn': Learn, '/lesson': Lesson, '/practice': Practice, '/mistakes': Mistakes, '/mock': Mock }[r.path] || Today
-  const tab = r.path === '/lesson' || r.path === '/practice' ? '/learn' : r.path
+  const Screen = { '/learn': Learn, '/lesson': Lesson, '/practice': Practice, '/mistakes': Mistakes, '/mock': Mock, '/agencies': Agencies }[r.path] || Today
+  const tab = ['/lesson', '/practice', '/agencies'].includes(r.path) ? '/learn' : r.path
   return (
     <>
       <header className="top">

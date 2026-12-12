@@ -36,6 +36,7 @@ export function Question({ q, picked, onPick, reveal = true }) {
   const done = reveal && picked != null
   return (
     <div>
+      {q.img && <img className="qimg" src={q.img} alt="Agency logo" />}
       <p className="qtext">{q.text}</p>
       <div className="stack" role="list">
         {q.choices.map((c, i) => {

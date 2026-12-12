@@ -442,3 +442,21 @@ Object.assign(TOPICS, {
 const RSPELL = pool(RC, ['Spelling'])
 const ownSpell = TOPICS.spelling.gen
 TOPICS.spelling.gen = (level = 1) => (level < 3 && Math.random() < 0.5 ? { ...tupleQ('clerical', 'spelling')(pick(RSPELL)), level, show: { kind: 'letters' } } : ownSpell(level))
+
+// Logo questions: "Which agency uses this logo?" Level 2+ picks wrong answers from the same group.
+import { AGENCIES } from './agencies.js'
+function logoQ(level = 1) {
+  const a = pick(AGENCIES)
+  const same = AGENCIES.filter((b) => b !== a && b.group === a.group)
+  const pool = level === 1 || same.length < 3 ? AGENCIES.filter((b) => b !== a) : same
+  return {
+    ...makeQ({
+      section: 'general', topic: 'facts', level, text: 'Which agency uses this logo?', right: a.short,
+      wrong: shuffle(pool).map((b) => ({ label: b.short, why: `${b.short} is the ${b.name}. This logo belongs to the ${a.name}.` })),
+      explain: `${a.name} (${a.short}). ${a.job}`,
+    }),
+    img: `./logos/${a.key}.png`,
+  }
+}
+const ownGI = TOPICS.facts.gen
+TOPICS.facts.gen = (level = 1) => (Math.random() < 0.3 ? logoQ(level) : ownGI(level))

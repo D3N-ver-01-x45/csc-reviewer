@@ -1,0 +1,56 @@
+// Philippine government bodies for the logo cards, match game and branches map.
+// Logos: Wikimedia Commons thumbnails in public/logos (source and license in SRC). Shown for study only.
+// [key, short name, full name, what it does, group]
+export const AGENCIES = [
+  ['president', 'President', 'Office of the President', 'Head of state and of the government, and Commander-in-Chief of the armed forces.', 'executive'],
+  ['vp', 'Vice President', 'Office of the Vice President', 'First in line to take over if the President dies, resigns or is removed.', 'executive'],
+  ['senate', 'Senate', 'Senate of the Philippines', '24 senators elected nationwide for 6-year terms. Makes laws with the House.', 'legislative'],
+  ['house', 'House', 'House of Representatives', 'District and party-list members with 3-year terms. Budget and tax bills start here.', 'legislative'],
+  ['sc', 'Supreme Court', 'Supreme Court of the Philippines', 'The highest court: a Chief Justice and 14 Associate Justices.', 'judicial'],
+  ['csc', 'CSC', 'Civil Service Commission', "The government's central personnel agency. It runs the civil service exam.", 'commission'],
+  ['coa', 'COA', 'Commission on Audit', 'Checks how government money and property are used.', 'commission'],
+  ['comelec', 'COMELEC', 'Commission on Elections', 'Runs elections and enforces election laws.', 'commission'],
+  ['ombudsman', 'Ombudsman', 'Office of the Ombudsman', 'Investigates complaints against public officials. Called "protectors of the people".', 'independent'],
+  ['chr', 'CHR', 'Commission on Human Rights', 'Investigates human rights violations.', 'independent'],
+  ['bsp', 'BSP', 'Bangko Sentral ng Pilipinas', 'The central bank. Issues our money and keeps prices stable.', 'independent'],
+  ['dswd', 'DSWD', 'Department of Social Welfare and Development', 'Helps poor and at-risk families. Runs the 4Ps cash aid program.', 'executive'],
+  ['dbm', 'DBM', 'Department of Budget and Management', 'Prepares the national budget and releases funds to agencies.', 'executive'],
+  ['dilg', 'DILG', 'Department of the Interior and Local Government', 'Supervises local governments. The PNP is under it.', 'executive'],
+  ['dof', 'DOF', 'Department of Finance', "Manages the government's money and taxes. The BIR is under it.", 'executive'],
+  ['dost', 'DOST', 'Department of Science and Technology', 'Leads science and technology. PAGASA and PHIVOLCS are under it.', 'executive'],
+  ['dti', 'DTI', 'Department of Trade and Industry', 'Supports business and protects consumers. Registers business names.', 'executive'],
+  ['dnd', 'DND', 'Department of National Defense', 'Defends the country. The AFP is under it.', 'executive'],
+  ['dmw', 'DMW', 'Department of Migrant Workers', 'Protects overseas Filipino workers (OFWs).', 'executive'],
+  ['deped', 'DepEd', 'Department of Education', 'Runs basic education, from kindergarten to senior high school.', 'executive'],
+  ['doh', 'DOH', 'Department of Health', 'Leads public health: vaccines, hospitals and disease control.', 'executive'],
+  ['denr', 'DENR', 'Department of Environment and Natural Resources', 'Protects forests, land, water and wildlife.', 'executive'],
+  ['da', 'DA', 'Department of Agriculture', 'Supports farmers and fisherfolk, and food supply.', 'executive'],
+  ['dole', 'DOLE', 'Department of Labor and Employment', "Protects workers' rights and promotes jobs.", 'executive'],
+  ['dpwh', 'DPWH', 'Department of Public Works and Highways', 'Builds roads, bridges and flood control.', 'executive'],
+  ['dfa', 'DFA', 'Department of Foreign Affairs', 'Handles relations with other countries and issues passports.', 'executive'],
+  ['doj', 'DOJ', 'Department of Justice', "The government's law office. Prosecutes crimes. The NBI is under it.", 'executive'],
+  ['dotr', 'DOTr', 'Department of Transportation', 'Runs land, air and sea transport. The LTO is under it.', 'executive'],
+  ['dot', 'DOT', 'Department of Tourism', 'Promotes travel to and within the Philippines.', 'executive'],
+  ['dict', 'DICT', 'Department of Information and Communications Technology', 'Leads internet and digital government projects.', 'executive'],
+  ['dhsud', 'DHSUD', 'Department of Human Settlements and Urban Development', 'Leads housing and city planning.', 'executive'],
+  ['doe', 'DOE', 'Department of Energy', 'Oversees power, fuel and energy supply.', 'executive'],
+  ['ched', 'CHED', 'Commission on Higher Education', 'Oversees colleges and universities.', 'executive'],
+  ['tesda', 'TESDA', 'Technical Education and Skills Development Authority', 'Runs technical-vocational training and skills certificates.', 'executive'],
+  ['bir', 'BIR', 'Bureau of Internal Revenue', 'Collects national taxes such as income tax.', 'executive'],
+  ['psa', 'PSA', 'Philippine Statistics Authority', 'Runs the census, keeps birth records and the national ID (PhilSys).', 'executive'],
+  ['gsis', 'GSIS', 'Government Service Insurance System', 'Social insurance and pensions for government workers.', 'corporation'],
+  ['sss', 'SSS', 'Social Security System', 'Social insurance and pensions for private-sector workers.', 'corporation'],
+  ['philhealth', 'PhilHealth', 'Philippine Health Insurance Corporation', 'National health insurance that helps pay hospital bills.', 'corporation'],
+  ['pagibig', 'Pag-IBIG', 'Home Development Mutual Fund', 'Savings fund that gives housing loans.', 'corporation'],
+].map(([key, short, name, job, group]) => ({ key, short, name, job, group }))
+
+export const GROUPS = {
+  legislative: 'Legislative: makes laws',
+  executive: 'Executive: carries out laws',
+  judicial: 'Judicial: settles cases and reads the law',
+  commission: 'Constitutional commissions',
+  independent: 'Independent offices',
+  corporation: 'Government-owned corporations',
+}
+
+export const SRC = {"csc": ["https://commons.wikimedia.org/wiki/File:Civil_Service_Commission.svg", "Public domain"], "coa": ["https://commons.wikimedia.org/wiki/File:Commission_on_Audit.svg", "Public domain"], "comelec": ["https://commons.wikimedia.org/wiki/File:Commission_on_Elections_(COMELEC).svg", "Public domain"], "ombudsman": ["https://commons.wikimedia.org/wiki/File:Ombudsman_of_the_Philippines_(Tanodbayan).svg", "Public domain"], "chr": ["https://commons.wikimedia.org/wiki/File:Commission_on_Human_Rights_(CHR)_-_Republic_of_the_Philippines.svg", "Public domain"], "dswd": ["https://commons.wikimedia.org/wiki/File:Department_of_Social_Welfare_and_Development_Official_Logo.png", "CC0"], "dbm": ["https://commons.wikimedia.org/wiki/File:Department_of_Budget_and_Management_(DBM).svg", "Public domain"], "dilg": ["https://commons.wikimedia.org/wiki/File:Department_of_the_Interior_and_Local_Government_(DILG)_Seal_-_Logo.svg", "Public domain"], "dof": ["https://commons.wikimedia.org/wiki/File:Department_of_Finance_(DOF).svg", "Public domain"], "dost": ["https://commons.wikimedia.org/wiki/File:DOST_seal.svg", "Public domain"], "dti": ["https://commons.wikimedia.org/wiki/File:Department_of_Trade_and_Industry_(DTI).svg", "Public domain"], "dnd": ["https://commons.wikimedia.org/wiki/File:Department_of_National_Defense_-_DND_(Philippines).svg", "Public domain"], "dmw": ["https://commons.wikimedia.org/wiki/File:Department_of_Migrant_Workers_(DMW).svg", "Public domain"], "deped": ["https://commons.wikimedia.org/wiki/File:Department_of_Education.svg", "Public domain"], "doh": ["https://commons.wikimedia.org/wiki/File:DOH_PH_new_logo.svg", "Public domain"], "denr": ["https://commons.wikimedia.org/wiki/File:Seal_of_the_Department_of_Environment_and_Natural_Resources.svg", "Public domain"], "da": ["https://commons.wikimedia.org/wiki/File:Department_of_Agriculture_of_the_Philippines.svg", "Public domain"], "dole": ["https://commons.wikimedia.org/wiki/File:Department_of_Labor_and_Employment_(DOLE).svg", "Public domain"], "dpwh": ["https://commons.wikimedia.org/wiki/File:Department_of_Public_Works_and_Highways_(DPWH).svg", "Public domain"], "dfa": ["https://commons.wikimedia.org/wiki/File:Seal_of_the_Department_of_Foreign_Affairs_of_the_Philippines.svg", "Public domain"], "doj": ["https://commons.wikimedia.org/wiki/File:Department_of_Justice_(DOJ).svg", "Public domain"], "dotr": ["https://commons.wikimedia.org/wiki/File:Department_of_Transportation_(Philippines).svg", "Public domain"], "dot": ["https://commons.wikimedia.org/wiki/File:Department_of_Tourism_(DOT).svg", "Public domain"], "dict": ["https://commons.wikimedia.org/wiki/File:Department_of_Information_and_Communications_Technology_(DICT).svg", "Public domain"], "senate": ["https://commons.wikimedia.org/wiki/File:Seal_of_the_Philippine_Senate.svg", "Public domain"], "house": ["https://commons.wikimedia.org/wiki/File:Seal_of_the_Philippine_House_of_Representatives.svg", "Public domain"], "sc": ["https://commons.wikimedia.org/wiki/File:Seal_of_the_Supreme_Court_of_the_Republic_of_the_Philippines.svg", "Public domain"], "president": ["https://commons.wikimedia.org/wiki/File:Seal_of_the_President_of_the_Philippines.svg", "Public domain"], "vp": ["https://commons.wikimedia.org/wiki/File:Seal_of_the_Vice_President_of_the_Republic_of_the_Philippines.svg", "Public domain"], "ched": ["https://commons.wikimedia.org/wiki/File:Commission_on_Higher_Education_(CHEd).svg", "Public domain"], "tesda": ["https://commons.wikimedia.org/wiki/File:TESDA_Seal.svg", "Public domain"], "bir": ["https://commons.wikimedia.org/wiki/File:Logo_of_the_Bureau_of_Internal_Revenue.png", "Public domain"], "gsis": ["https://commons.wikimedia.org/wiki/File:Government_Service_Insurance_System_(Philippines)_(logo).svg", "Public domain"], "sss": ["https://commons.wikimedia.org/wiki/File:Social_Security_System_(SSS).svg", "Public domain"], "philhealth": ["https://commons.wikimedia.org/wiki/File:Www.philhealth.gov.ph.png", "CC BY-SA 4.0"], "pagibig": ["https://commons.wikimedia.org/wiki/File:Pag-IBIG.svg", "Public domain"], "bsp": ["https://commons.wikimedia.org/wiki/File:Bangko_Sentral_ng_Pilipinas_2020_logo.png", "Public domain"], "psa": ["https://commons.wikimedia.org/wiki/File:Philippine_Statistics_Authority.svg", "Public domain"], "dhsud": ["https://commons.wikimedia.org/wiki/File:Department_of_Human_Settlements_and_Urban_Development_(DHSUD).svg", "Public domain"], "doe": ["https://commons.wikimedia.org/wiki/File:Seal_of_the_Department_of_Energy_(Philippines).svg", "Public domain"]}
