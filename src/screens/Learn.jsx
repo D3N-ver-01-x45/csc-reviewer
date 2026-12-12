@@ -1,6 +1,7 @@
 import { SECTIONS, TOPICS, topicsOf } from '../content/questions.js'
 import { useStore } from '../store.js'
 import { Icon, Bar } from '../ui.jsx'
+import { LESSONS } from '../lessons/index.js'
 
 const score = (tries, keys) => {
   const t = keys.reduce((a, k) => ({ r: a.r + (tries[k]?.right || 0), n: a.n + (tries[k]?.tried || 0) }), { r: 0, n: 0 })
@@ -40,7 +41,7 @@ export default function Learn({ q }) {
               <b>{t.name}</b>
               <small style={{ display: 'block', color: 'var(--soft)' }}>{tr ? `${tr.right} right of ${tr.tried} tried · Level ${s.levels?.[k] || 1} of 3` : 'Not tried yet · starts at Level 1'}</small>
               <div className="row" style={{ marginTop: 10 }}>
-                {t.lesson && <a className="btn grow" href="#/lesson"><Icon n="play" />Animated lesson</a>}
+                {LESSONS[k] && <a className="btn grow" href={`#/lesson?topic=${k}`}><Icon n="play" />Animated lesson</a>}
                 <a className="btn main grow" href={`#/practice?topic=${k}&n=6`}>Practice 6</a>
               </div>
             </div>

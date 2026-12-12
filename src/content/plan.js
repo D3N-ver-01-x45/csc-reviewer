@@ -9,6 +9,8 @@ export const WEEKS = [
 ]
 const ORDER = ['workrate', 'series', 'context', 'compare', 'facts', 'percent', 'analogy', 'agreement', 'filing', 'fraction', 'spelling', 'reading', 'logic', 'civics', 'completion', 'data', 'errors', 'symbolic', 'meaning', 'paragraph']
 const SECS = Object.keys(SECTIONS)
+// topics with an animated lesson (kept here as plain names so this file stays JSX-free)
+export const LESSON_TOPICS = ['workrate', 'percent', 'fraction', 'series', 'analogy', 'logic', 'symbolic', 'context', 'agreement', 'paragraph', 'compare', 'filing']
 
 export function dayIndex(planStart, now = new Date()) {
   if (!planStart) return 0
@@ -26,7 +28,7 @@ const review = { kind: 'mistakes', section: 'general', mins: 5, label: 'Replay y
 export function biteList(d) {
   const w = Math.floor(d / 7), t = (k) => ORDER[(d + k) % ORDER.length], sec = SECS[d % SECS.length]
   let bites
-  if (w === 0) bites = [TOPICS[t(0)].lesson ? { kind: 'lesson', topic: t(0), section: 'numerical', mins: 5, label: 'Lesson: two people, one job' } : practice(t(0), 6, 5), practice(t(3), 6, 5), practice(t(6), 6, 5)]
+  if (w === 0) bites = [LESSON_TOPICS.includes(t(0)) ? { kind: 'lesson', topic: t(0), section: TOPICS[t(0)].section, mins: 5, label: `Lesson: ${TOPICS[t(0)].name}` } : practice(t(0), 6, 5), practice(t(3), 6, 5), practice(t(6), 6, 5)]
   else if (w === 1) bites = [practice(t(0), 8, 6), mixed(sec, 8, 6), review]
   else if (w === 2) bites = [mixed(sec, 10, 10, true), review]
   else bites = d % 7 === 6 ? [{ kind: 'mock', section: 'general', mins: 30, label: 'Full mock exam' }] : [mixed('all', 12, 12, true), review]

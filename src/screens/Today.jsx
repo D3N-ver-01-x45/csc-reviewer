@@ -5,7 +5,7 @@ import { useStore, update, today, streak } from '../store.js'
 import { Icon, Bar } from '../ui.jsx'
 
 const href = (b) => {
-  if (b.kind === 'lesson') return `#/lesson?bite=${b.id}`
+  if (b.kind === 'lesson') return `#/lesson?topic=${b.topic}&bite=${b.id}`
   if (b.kind === 'mistakes') return `#/mistakes?bite=${b.id}`
   if (b.kind === 'mock') return `#/mock?bite=${b.id}`
   return `#/practice?${b.topic ? `topic=${b.topic}` : `mix=${b.mix}`}&n=${b.n}${b.timed ? '&timed=1' : ''}&bite=${b.id}`

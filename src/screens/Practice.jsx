@@ -3,6 +3,7 @@ import { genFor, genSection, TOPICS, SECTIONS } from '../content/questions.js'
 import { pick, shuffle } from '../content/util.js'
 import { recordAnswer, update, getState } from '../store.js'
 import { Question, Feedback, SecChip, Bar, Icon, Ring } from '../ui.jsx'
+import { LESSONS } from '../lessons/index.js'
 
 // A short set of questions. ?topic=percent | ?mix=verbal | ?mix=all | ?retry=1 (mistake list), &n=6 &timed=1 &bite=id
 function nextQ(q) {
@@ -17,7 +18,7 @@ function nextQ(q) {
   if (q.mix && SECTIONS[q.mix]) return genSection(q.mix, lv)
   return genSection(pick(Object.keys(SECTIONS)), lv)
 }
-export const lessonHref = (r) => `#/lesson?a=${r.a}&b=${r.b}&k=${r.k}`
+export const lessonHref = (r) => `#/lesson?topic=workrate&a=${r.a}&b=${r.b}&k=${r.k}`
 
 export default function Practice({ q }) {
   const n = q.retry ? 1 : Math.max(1, Math.min(30, +q.n || 6))
@@ -77,7 +78,7 @@ export default function Practice({ q }) {
       )}
       {picked != null && picked >= 0 && (
         <Feedback q={cur} picked={picked}>
-          {cur.replay && <a className="btn grow" href={lessonHref(cur.replay)}><Icon n="replay" />Watch it solved</a>}
+          {cur.replay ? <a className="btn grow" href={lessonHref(cur.replay)}><Icon n="replay" />Watch it solved</a> : LESSONS[cur.topic] && <a className="btn grow" href={`#/lesson?topic=${cur.topic}`}><Icon n="play" />See the lesson</a>}
           <button className="btn main grow" onClick={advance}>{k + 1 >= n ? 'Finish' : 'Next'}<Icon n="next" /></button>
         </Feedback>
       )}

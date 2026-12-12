@@ -3,6 +3,7 @@ import { SECTIONS } from '../content/questions.js'
 import { useStore, update } from '../store.js'
 import { Icon, SecChip } from '../ui.jsx'
 import { lessonHref } from './Practice.jsx'
+import { LESSONS } from '../lessons/index.js'
 
 export default function Mistakes({ q }) {
   const s = useStore()
@@ -29,7 +30,7 @@ export default function Mistakes({ q }) {
             <p style={{ fontWeight: 600, margin: '8px 0 4px', whiteSpace: 'pre-line' }}>{m.q.text.length > 140 ? m.q.text.slice(0, 140) + '…' : m.q.text}</p>
             <small style={{ color: 'var(--soft)' }}>You picked "{m.picked}"{m.count > 1 ? ` · missed ${m.count} times` : ''}</small>
             <div className="row" style={{ marginTop: 10 }}>
-              {m.q.replay && <a className="btn grow" href={lessonHref(m.q.replay)}><Icon n="play" />Watch it solved</a>}
+              {m.q.replay ? <a className="btn grow" href={lessonHref(m.q.replay)}><Icon n="play" />Watch it solved</a> : LESSONS[m.q.topic] && <a className="btn grow" href={`#/lesson?topic=${m.q.topic}`}><Icon n="play" />See the lesson</a>}
               <a className="btn main grow" href={`#/practice?retry=${i + 1}`}><Icon n="replay" />Try again</a>
             </div>
           </div>

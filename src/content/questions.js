@@ -169,7 +169,7 @@ function analogyQ(level = 1) {
 
 /* ---------- Verbal ---------- */
 // Original sentences: [sentence, word, right meaning, wrong meanings]
-const CONTEXT = [
+export const CONTEXT = [
   ['The clerk was so meticulous that she checked every form twice.', 'meticulous', 'very careful', ['very fast', 'very tired', 'very strict']],
   ['After the typhoon, food was scarce, so families shared what little they had.', 'scarce', 'hard to find', ['cheap', 'spoiled', 'plentiful']],
   ['The mayor gave a candid answer and admitted the project was late.', 'candid', 'honest', ['angry', 'short', 'clever']],
@@ -250,7 +250,7 @@ function agreementQ(level = 1) {
 }
 
 /* ---------- Clerical ---------- */
-const FIRST = ['Maria', 'Jose', 'Andres', 'Liza', 'Ramon', 'Teresa', 'Carlo', 'Nena', 'Edgar', 'Rhea']
+export const FIRST = ['Maria', 'Jose', 'Andres', 'Liza', 'Ramon', 'Teresa', 'Carlo', 'Nena', 'Edgar', 'Rhea']
 const LAST = ['Dela Cruz', 'Santos', 'Reyes', 'Bautista', 'Villanueva', 'Mendoza', 'Ramos', 'Aquino', 'Castillo', 'Navarro']
 const STREET = ['Mabini St.', 'Rizal Ave.', 'Luna St.', 'Del Pilar St.', 'Bonifacio Rd.', 'Burgos St.']
 const LOOK = { a: 'o', o: 'a', e: 'c', n: 'h', i: 'l', u: 'v', m: 'rn' }
@@ -286,7 +286,7 @@ function compareQ(level = 1) {
   })
 }
 // Last names that share their first letters, so you must read further in.
-const NEAR = [['Santos', 'Santiago', 'Sanchez', 'Salazar', 'Samonte', 'Sandoval'], ['Manalo', 'Manalang', 'Mangubat', 'Manzano', 'Mangahas', 'Manuel'], ['Reyes', 'Reyna', 'Reynoso', 'Rey', 'Reynado'], ['Castro', 'Castillo', 'Casas', 'Casino', 'Castor']]
+export const NEAR = [['Santos', 'Santiago', 'Sanchez', 'Salazar', 'Samonte', 'Sandoval'], ['Manalo', 'Manalang', 'Mangubat', 'Manzano', 'Mangahas', 'Manuel'], ['Reyes', 'Reyna', 'Reynoso', 'Rey', 'Reynado'], ['Castro', 'Castillo', 'Casas', 'Casino', 'Castor']]
 function fileQ(level = 1) {
   let names, tip
   if (level === 1) { names = shuffle(LAST).slice(0, 4).map((l) => `${l}, ${pick(FIRST)}`); tip = 'Look only at the first letter of each last name. If two match, go to the next letter.' }

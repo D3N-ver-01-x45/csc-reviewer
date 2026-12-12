@@ -71,3 +71,15 @@ st = { level: 1, hist: [] }
 for (let i = 0; i < 4; i++) st = adapt(st.level, st.hist, true, 60000)
 assert.equal(st.level, 1, 'slow right answers do not step up')
 console.log('Levels and adaptive rule OK')
+
+// every lesson topic exists, and paragraph items parse into lines + order
+const { LESSON_TOPICS } = await import('../src/content/plan.js')
+LESSON_TOPICS.forEach((k) => assert.ok(TOPICS[k], `lesson topic ${k} has practice`))
+const { verbal: RV } = await import('../src/content/ref/verbal.js')
+for (const t of RV.filter((x) => /Paragraph organization|Pag-aayos/.test(x[0]))) {
+  const parts = [...t[1].matchAll(/\((\d)\)\s*([^()]+?)(?=\s*\(\d\)|$)/g)].map((m) => m[2].trim())
+  const order = t[2].split(/[–-]/).map((d) => +d - 1)
+  assert.equal(parts.length, order.length, `paragraph parse: ${t[1]}`)
+  assert.deepEqual([...order].sort(), parts.map((_, i) => i), `paragraph order: ${t[2]}`)
+}
+console.log('Lessons data OK')

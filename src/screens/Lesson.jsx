@@ -1,33 +1,41 @@
 import { useEffect, useRef, useState } from 'react'
-import { STEPS, durOf, mk, CTX } from '../content/workrate.js'
+import { LESSONS } from '../lessons/index.js'
+import { TOPICS } from '../content/questions.js'
 import { update } from '../store.js'
 import { Icon, SecChip } from '../ui.jsx'
 import { shuffle } from '../content/util.js'
+import { Svg } from '../lessons/kit.jsx'
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 const FONTS = { lex: "'Lexend', system-ui, sans-serif", atk: "'Atkinson Hyperlegible', system-ui, sans-serif" }
 
-// The animated work-rate lesson. ?a=6&b=3&k=paint replays a specific problem.
+// Plays any lesson step by step. #/lesson?topic=percent (work problems also take a, b, k).
 export default function Lesson({ q }) {
-  const p = useRef(mk(+q.a || 6, +q.b || 3, CTX[q.k] ? q.k : 'paint')).current
+  const topic = LESSONS[q.topic] ? q.topic : 'workrate'
+  const L = LESSONS[topic]
+  const [p, setP] = useState(() => L.make(q))
   const [i, setI] = useState(0)
   const [t, setT] = useState(reduce ? 1 : 0)
   const [spd, setSpd] = useState(1)
   const [say, setSay] = useState(false)
   const [big, setBig] = useState(document.documentElement.dataset.big === '1')
-  const [picks, setPicks] = useState({}) // check-step answers: value -> 'ok' | 'no'
+  const [picks, setPicks] = useState({})
   const [hint, setHint] = useState(null)
-  const [run, setRun] = useState(0) // bumps to replay the same step
-  const s = STEPS[i]
-  const last = i === STEPS.length - 1
+  const [solved, setSolved] = useState(false)
+  const [run, setRun] = useState(0)
+  const skip = useRef(false) // set by Next to jump the running animation to its end
+  const s = L.steps[i]
+  const last = i === L.steps.length - 1
+  const blocked = (s.check || s.Task) && !solved
 
-  // animation clock
   useEffect(() => {
-    if (reduce) { setT(1); return }
+    if (reduce || !s.view) { setT(1); return }
     let raf, prev = performance.now(), cur = 0
+    const dur = s.durOf ? s.durOf(p) : s.dur || 1.5
     setT(0)
+    skip.current = false
     const tick = (now) => {
-      cur = Math.min(1, cur + ((now - prev) / 1000) * spd / durOf(s, p))
+      cur = skip.current ? 1 : Math.min(1, cur + ((now - prev) / 1000) * spd / dur)
       prev = now
       setT(cur)
       if (cur < 1) raf = requestAnimationFrame(tick)
@@ -35,63 +43,69 @@ export default function Lesson({ q }) {
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [i, spd, s, p, run])
-
-  useEffect(() => { setPicks({}); setHint(null) }, [i])
+  useEffect(() => { setPicks({}); setHint(null); setSolved(false) }, [i, run])
   useEffect(() => {
     if (!say) return
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(`${s.cap(p)}. ${s.hint(p)}`); u.rate = 0.95; speechSynthesis.speak(u) } catch { /* no speech support */ }
-  }, [i, say, s, p])
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(`${s.cap(p)}. ${hint || s.hint(p)}`); u.rate = 0.95; speechSynthesis.speak(u) } catch { /* no speech support */ }
+  }, [i, say, s, p, hint])
   useEffect(() => () => { try { speechSynthesis.cancel() } catch { /* none */ } }, [])
   useEffect(() => { if (last && q.bite) update((st) => ({ done: { ...st.done, [q.bite]: true } })) }, [last, q.bite])
 
   const opts = useRef({})
-  if (s.check && !opts.current[i]) opts.current[i] = shuffle([...new Set(s.check(p).opts.filter((v) => v > 0))].slice(0, 4))
+  const key = `${i}-${run}`
+  if (s.check && !opts.current[key]) opts.current[key] = shuffle([...new Set(s.check(p).opts.filter((v) => typeof v !== 'number' || v > 0))].slice(0, 4))
 
   const next = () => {
-    if (t < 1 && !s.check) { setT(1); return } // first tap finishes the animation
-    setI(last ? 0 : i + 1)
+    if (t < 1 && s.view) { skip.current = true; setT(1); return } // first tap finishes the animation
+    if (blocked) return
+    if (last) { setP(L.make(q.a ? {} : q)); setI(0); opts.current = {}; return } // start over with new numbers
+    setI(i + 1)
   }
+  const solve = (msg) => { setSolved(true); setHint(msg) }
   const choose = (v) => {
-    if (v === p.r) {
-      setPicks({ ...picks, [v]: 'ok' }); setHint(s.yes(p))
-      setTimeout(() => setI((x) => x + 1), reduce ? 300 : 1100)
-    } else { setPicks({ ...picks, [v]: 'no' }); setHint(s.no(p)) }
+    const c = s.check(p)
+    if (v === c.right) { setPicks({ ...picks, [v]: 'ok' }); solve(s.yes(p)); if (!last) setTimeout(() => setI((x) => x + 1), reduce ? 400 : 1400) }
+    else { setPicks({ ...picks, [v]: 'no' }); setHint(s.no(p, v)) }
   }
   useEffect(() => {
     const k = (e) => {
-      if (e.target.closest('select,input,textarea')) return
-      if (e.key === 'ArrowRight' && !s.check) next()
+      if (e.target.closest('select,input,textarea,button')) return
+      if (e.key === 'ArrowRight') next()
       if (e.key === 'ArrowLeft' && i > 0) setI(i - 1)
     }
     addEventListener('keydown', k)
     return () => removeEventListener('keydown', k)
   })
 
+  const Task = s.Task
   return (
     <>
-      <SecChip section="numerical">Work problems</SecChip>
-      <h1>Two people, one job</h1>
+      <SecChip section={L.section}>{TOPICS[topic]?.name}</SecChip>
+      <h1>{L.title}</h1>
       <section className="stage" aria-label="Animated lesson">
-        <svg viewBox="0 0 640 380" role="img" aria-label={s.cap(p)} dangerouslySetInnerHTML={{ __html: s.draw(p, t) }} />
+        {Task ? <Task key={key} p={p} solve={solve} say={setHint} />
+          : s.html ? s.view(p, t)
+          : s.view ? <Svg label={s.cap(p)}>{s.view(p, t)}</Svg>
+          : <p className="cap" style={{ padding: 16, margin: 0 }}>{s.cap(p)}</p>}
       </section>
-      <div className="dots" aria-hidden="true">{STEPS.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</div>
+      <div className="dots" aria-hidden="true">{L.steps.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</div>
       <p className="cap" aria-live="polite">{s.cap(p)}</p>
-      <p className="hint">{hint || s.hint(p)}</p>
+      <p className="hint" aria-live="polite" style={solved ? { color: 'var(--ok)', fontWeight: 600 } : undefined}>{hint || s.hint(p)}</p>
       {s.check && (
         <div className="row" style={{ marginBottom: 12 }}>
-          {opts.current[i].map((v) => (
-            <button key={v} className={`btn pick ${picks[v] || ''}`} disabled={picks[v] === 'no' || picks[v] === 'ok'} onClick={() => choose(v)}>{v}</button>
+          {opts.current[key].map((v) => (
+            <button key={v} className={`btn pick ${picks[v] || ''}`} disabled={!!picks[v] || solved} onClick={() => choose(v)}>{v}</button>
           ))}
         </div>
       )}
       <div className="row">
         <button className="btn" onClick={() => setI(i - 1)} disabled={i === 0}><Icon n="back" />Back</button>
         <button className="btn" onClick={() => setRun(run + 1)}><Icon n="replay" />Replay</button>
-        <button className="btn main grow" onClick={next} disabled={!!s.check}>{last ? 'Start over' : 'Next'}<Icon n="next" /></button>
+        <button className="btn main grow" onClick={next} disabled={blocked && !(t < 1 && s.view)}>{blocked ? 'Solve it to go on' : last ? 'New numbers' : 'Next'}<Icon n="next" /></button>
       </div>
       {last && (
         <div className="row" style={{ marginTop: 12 }}>
-          <a className="btn main grow" href="#/practice?topic=workrate&n=6">Practice with new numbers<Icon n="next" /></a>
+          <a className="btn main grow" href={`#/practice?topic=${topic}&n=6`}>Practice this<Icon n="next" /></a>
         </div>
       )}
       <div className="row tools">
