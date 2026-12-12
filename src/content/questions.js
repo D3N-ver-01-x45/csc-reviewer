@@ -37,6 +37,7 @@ function percentQ(level = 1) {
         { label: `${n2(base + ans)}`, why: `That adds the share on top of the whole. The question asks for the share only.` },
       ],
       explain: `${pct}% = ${pct} out of 100. ${base} ÷ 100 × ${pct} = ${n2(ans)}.`,
+      show: { kind: 'ruler', whole: base, wholeLabel: `Whole: ${base}` },
     })
   }
   if (level === 2) {
@@ -55,6 +56,7 @@ function percentQ(level = 1) {
         { label: peso(P - 2 * off), why: `That takes the discount off twice. Take it off once.` },
       ]),
       explain: `${d}% of ${peso(P)} = ${peso(off)}. ${peso(P)} − ${peso(off)} = ${peso(P - off)}.`,
+      show: { kind: 'ruler', whole: P, wholeLabel: `Price ${peso(P)}` },
     })
   }
   // level 3: up x% then down x% does not cancel
@@ -71,6 +73,7 @@ function percentQ(level = 1) {
       { label: peso(P - (P * x) / 100), why: `That takes ${x}% off the old pay and ignores the raise.` },
     ]),
     explain: `After the raise: ${peso(P)} + ${x}% = ${peso(up)}. Then ${x}% of ${peso(up)} = ${peso(up - end)} comes off: ${peso(end)}.`,
+    show: { kind: 'ruler', whole: P, wholeLabel: `Old pay ${peso(P)}` },
   })
 }
 
@@ -90,6 +93,7 @@ function fractionQ(level = 1) {
         { label: `${n1 + n2v}/${Math.max(d1, d2)}`, why: `The pieces are different sizes. Change both to ${L}ths before adding.` },
       ],
       explain: `Make the pieces the same size: ${n1}/${d1} = ${n1 * d2}/${L}, ${n2v}/${d2} = ${n2v * d1}/${L}. Add: ${sum}/${L} = ${frac(sum, L)}.`,
+      show: { kind: 'ruler', whole: 1, wholeLabel: 'One whole report' },
     })
   }
   // levels 2-3: subtraction, "what is left" — traps are one piece off or the part used
@@ -112,6 +116,7 @@ function fractionQ(level = 1) {
       { label: frac(1, L), why: `Recheck the subtraction: ${a} − ${b} = ${diff} pieces still full.` },
     ],
     explain: `Same size pieces: ${n1}/${d1} = ${a}/${L}, ${n2v}/${d2} = ${b}/${L}. Still full: ${a} − ${b} = ${diff}/${L}${whole ? `. Empty: ${L} − ${diff} = ${L - diff}/${L} = ${right}` : ` = ${right}`}.`,
+    show: { kind: 'ruler', whole: 1, wholeLabel: 'Full tank' },
   })
 }
 
@@ -138,6 +143,7 @@ function seriesQ(level = 1) {
     right: `${next}`,
     wrong: level === 1 ? easyWrong : [trap, { label: `${next + 1}`, why: `One off. Check the rule on every step, not just the last one.` }, { label: `${next - 1}`, why: `One off. Check the rule on every step, not just the last one.` }, ...easyWrong],
     explain: rule,
+    show: { kind: 'jumps', seq: s },
   })
 }
 
@@ -214,6 +220,7 @@ function contextQ(level = 1) {
     right,
     wrong: wrong.map((x) => ({ label: x, why: `"${x}" fits the mood, but swap it in: does the rest of the sentence prove it? The clue says otherwise.` })),
     explain: `The rest of the sentence is the clue. Swap "${right}" in and every part fits.`,
+    show: { kind: 'swap', text: s.replace(w, '___') },
   })
 }
 
@@ -329,6 +336,7 @@ function spellQ(level = 1) {
       section: 'clerical', topic: 'spelling', level, text: 'Which word is spelled correctly?', right: w,
       wrong: misspellings(w, 3).map((x) => ({ label: x, why: `Look closely at the doubled letters, ie/ei and the vowels. The right spelling is "${w}".` })),
       explain: `"${w}". Say it in chunks and picture each one.`,
+      show: { kind: 'letters' },
     })
   }
   // level 3: three correct words and one that is slightly off
@@ -433,4 +441,4 @@ Object.assign(TOPICS, {
 // Curated misspellings: mix them into the spelling topic.
 const RSPELL = pool(RC, ['Spelling'])
 const ownSpell = TOPICS.spelling.gen
-TOPICS.spelling.gen = (level = 1) => (level < 3 && Math.random() < 0.5 ? { ...tupleQ('clerical', 'spelling')(pick(RSPELL)), level } : ownSpell(level))
+TOPICS.spelling.gen = (level = 1) => (level < 3 && Math.random() < 0.5 ? { ...tupleQ('clerical', 'spelling')(pick(RSPELL)), level, show: { kind: 'letters' } } : ownSpell(level))

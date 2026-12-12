@@ -130,3 +130,10 @@ a.item:hover { border-color: var(--teal) }
 .grid-items .cur { outline: 3px solid var(--ink); outline-offset: 1px }
 .foot { color: var(--soft); font-size: 13px; text-align: center; margin-top: 24px }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+/* "Why?" replays */
+.why { margin: 12px 0; padding: 12px; border-radius: 14px; background: var(--card); border: 2px solid var(--mint) }
+.why svg { width: 100%; height: auto; display: block }
+.why-swap { font-size: 1.15em; line-height: 1.6; margin: 0 0 10px }
+.why-letters { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 }
+.why-letters span { min-width: 22px; padding: 4px 0; text-align: center; font-weight: 700; font-size: 1.1em; border: 2px solid var(--mint); border-radius: 6px; transition: border-color .3s, color .3s }
+.why-note { margin: 8px 0 }

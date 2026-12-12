@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { SECTIONS } from './content/questions.js'
+import { Why, whyKind } from './why.jsx'
 
 const P = {
   home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
@@ -56,12 +57,17 @@ export function Question({ q, picked, onPick, reveal = true }) {
 
 export function Feedback({ q, picked, children }) {
   const c = q.choices[picked]
+  const [why, setWhy] = useState(false)
   return (
     <div className={`fb ${c.ok ? 'ok' : 'no'}`} aria-live="polite">
       <b><Icon n={c.ok ? 'check' : 'x'} />{c.ok ? 'Correct!' : 'Not quite'}</b>
       <p>{c.ok ? q.explain : `${c.why} ${q.explain}`}</p>
       {!c.ok && <p style={{ color: 'var(--soft)', fontSize: 14 }}>Saved to your Mistake list.</p>}
-      <div className="row">{children}</div>
+      {why && <Why q={q} you={c.label} />}
+      <div className="row">
+        {!c.ok && !why && whyKind(q) && <button className="btn" onClick={() => setWhy(true)}><Icon n="play" />Why? Watch it</button>}
+        {children}
+      </div>
     </div>
   )
 }

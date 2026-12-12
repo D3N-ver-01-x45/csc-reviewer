@@ -83,3 +83,12 @@ for (const t of RV.filter((x) => /Paragraph organization|Pag-aayos/.test(x[0])))
   assert.deepEqual([...order].sort(), parts.map((_, i) => i), `paragraph order: ${t[2]}`)
 }
 console.log('Lessons data OK')
+
+// "Why?" replays: every choice on a ruler or jumps question must read as a number.
+import { num } from '../src/content/util.js'
+assert.equal(num('₱1,250.50'), 1250.5); assert.equal(num('3 1/3 hours'), 10 / 3); assert.equal(num('5/12'), 5 / 12)
+for (const [name, t] of Object.entries(TOPICS)) for (const lv of [1, 2, 3]) for (let i = 0; i < 300; i++) {
+  const q = t.gen(lv)
+  if (['ruler', 'jumps'].includes(q.show?.kind)) for (const c of q.choices) assert.ok(Number.isFinite(num(c.label)), `${name}: why replay can't read "${c.label}"`)
+}
+console.log('Why replays OK')

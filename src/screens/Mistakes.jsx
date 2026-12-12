@@ -4,10 +4,12 @@ import { useStore, update } from '../store.js'
 import { Icon, SecChip } from '../ui.jsx'
 import { lessonHref } from './Practice.jsx'
 import { LESSONS } from '../lessons/index.js'
+import { Why, whyKind } from '../why.jsx'
 
 export default function Mistakes({ q }) {
   const s = useStore()
   const [f, setF] = useState('all')
+  const [open, setOpen] = useState(null)
   useEffect(() => { if (q.bite) update((st) => ({ done: { ...st.done, [q.bite]: true } })) }, [q.bite])
   const list = s.mistakes.map((m, i) => ({ m, i })).filter(({ m }) => f === 'all' || m.q.section === f)
   const count = (sec) => s.mistakes.filter((m) => m.q.section === sec).length
@@ -29,7 +31,9 @@ export default function Mistakes({ q }) {
             <SecChip section={m.q.section} />
             <p style={{ fontWeight: 600, margin: '8px 0 4px', whiteSpace: 'pre-line' }}>{m.q.text.length > 140 ? m.q.text.slice(0, 140) + '…' : m.q.text}</p>
             <small style={{ color: 'var(--soft)' }}>You picked "{m.picked}"{m.count > 1 ? ` · missed ${m.count} times` : ''}</small>
+            {open === m.q.text && <Why q={m.q} you={m.picked} note />}
             <div className="row" style={{ marginTop: 10 }}>
+              {whyKind(m.q) && open !== m.q.text && <button className="btn grow" onClick={() => setOpen(m.q.text)}><Icon n="play" />Why?</button>}
               {m.q.replay ? <a className="btn grow" href={lessonHref(m.q.replay)}><Icon n="play" />Watch it solved</a> : LESSONS[m.q.topic] && <a className="btn grow" href={`#/lesson?topic=${m.q.topic}`}><Icon n="play" />See the lesson</a>}
               <a className="btn main grow" href={`#/practice?retry=${i + 1}`}><Icon n="replay" />Try again</a>
             </div>

@@ -133,6 +133,7 @@ export function workRateQ(level = 1) {
     wrong: level === 2 ? [...shuffle(near), easy[2]] : easy,
     explain: `${p.N} parts ÷ (${p.ra} + ${p.rb}) per ${p.c.u} = ${p.Ts} ${u}.`,
     replay: { a: p.a, b: p.b, k: p.k },
+    show: { kind: 'ruler', whole: lo, wholeLabel: `Faster one alone: ${lo}` },
   })
 }
 
@@ -151,5 +152,6 @@ function threeQ() {
       { label: U(frac(a + b + c, 9)), why: `Averaging the times, then dividing by 3, isn't how rates combine. Add parts per ${C.u}.` },
     ]),
     explain: `Cut the job into ${N} parts. Per ${C.u}: ${N / a} + ${N / b} + ${N / c} = ${r} parts. ${N} ÷ ${r} = ${frac(N, r)} ${C.us}.`,
+    show: { kind: 'ruler', whole: lo, wholeLabel: `Fastest alone: ${lo}` },
   })
 }
